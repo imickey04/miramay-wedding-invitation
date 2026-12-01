@@ -93,7 +93,7 @@ export default function Navbar() {
             {/* Mobile Quick-Jump Strip */}
             <nav
                 aria-label="Mobile Navigation"
-                className={`md:hidden border-t px-3 py-2 flex items-center justify-start sm:justify-center gap-2.5 overflow-x-auto whitespace-nowrap text-textMuted transition-colors duration-300 ${
+                className={`md:hidden border-t px-3 py-2 flex items-center justify-center gap-2.5 overflow-x-auto whitespace-nowrap text-textMuted transition-colors duration-300 ${
                     lang === 'gu'
                         ? 'text-[13px] font-medium tracking-normal'
                         : 'text-[10px] uppercase tracking-[0.14em]'
