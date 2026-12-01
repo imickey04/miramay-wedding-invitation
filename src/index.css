@@ -1,0 +1,424 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bgPrimary: var(--bg-primary);
+  --color-bgSecondary: var(--bg-secondary);
+  --color-accentPrimary: var(--accent-primary);
+  --color-accentSecondary: var(--accent-secondary);
+  --color-textPrimary: var(--text-primary);
+  --color-textMuted: var(--text-muted);
+  --color-borderTone: var(--border-tone);
+  --font-serif: "Cormorant Garamond", "Noto Serif Gujarati", serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Serif Gujarati", sans-serif;
+}
+
+:root,
+:root[data-side='groom'] {
+  --bg-primary: #FAF7F2;
+  --bg-secondary: #F2EBE1;
+  --accent-primary: #6B232B;
+  --accent-secondary: #B89352;
+  --text-primary: #2B1E1A;
+  --text-muted: #6E5D56;
+  --border-tone: rgba(184, 147, 82, 0.35);
+}
+
+:root[data-side='bride'] {
+  --bg-primary: #FCF9F5;
+  --bg-secondary: #F7EFEA;
+  --accent-primary: #B81D33;
+  --accent-secondary: #C99B3B;
+  --text-primary: #2A191C;
+  --text-muted: #6D5559;
+  --border-tone: rgba(201, 155, 59, 0.4);
+}
+
+/* 1. Scale ONLY text sizes in Gujarati (works in Tailwind v4 without touching padding/widths) */
+html[lang="gu"] {
+  --text-xs: 0.9rem;
+  /* 14.4px (was 12px) */
+  --text-sm: 1rem;
+  /* 16px   (was 14px) */
+  --text-base: 1.125rem;
+  /* 18px   (was 16px) */
+  --text-lg: 1.25rem;
+  /* 20px   (was 18px) */
+}
+
+/* 2. Remove English letter-spacing that stretches Gujarati buttons & nav links wide */
+html[lang="gu"] * {
+  letter-spacing: 0 !important;
+}
+
+/* 3. Clean Gujarati typography & compact buttons */
+html[lang="gu"] body {
+  font-family: 'Noto Sans Gujarati', 'Noto Serif Gujarati', system-ui, sans-serif;
+  line-height: 1.2;
+}
+
+html[lang="gu"] h1,
+html[lang="gu"] h2,
+html[lang="gu"] h3,
+html[lang="gu"] .font-serif {
+  font-family: 'Noto Serif Gujarati', serif;
+}
+
+/* 4. Bump hardcoded tiny px classes (10px/11px) & keep buttons snug */
+html[lang="gu"] .text-\[10px\],
+html[lang="gu"] .text-\[11px\] {
+  font-size: 11.5px !important;
+}
+
+html[lang="gu"] button,
+html[lang="gu"] a[class*="rounded-"] {
+  line-height: 1;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 112px;
+}
+
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 80px; /* Desktop: single top bar (64px) + breathing room */
+  }
+}
+
+/* Luxury easing curves */
+.ease-luxury {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ease-curtain {
+  transition-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Soft, breathing gold aura on the wax seal */
+@keyframes sealBreathe {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(184, 147, 82, 0.35), 0 14px 30px -8px rgba(35, 31, 32, 0.28);
+    transform: scale(1);
+  }
+
+  50% {
+    box-shadow: 0 0 0 18px rgba(184, 147, 82, 0), 0 18px 36px -8px rgba(35, 31, 32, 0.34);
+    transform: scale(1.025);
+  }
+}
+
+.animate-seal-pulse {
+  animation: sealBreathe 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Organic downward petal drift with gentle S-curve wind sway */
+@keyframes petalFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: var(--petal-opacity, 0.45);
+  }
+
+  50% {
+    transform: translate3d(var(--sway-x, 36px), 48vh, 0) rotate(140deg);
+  }
+
+  88% {
+    opacity: var(--petal-opacity, 0.45);
+  }
+
+  100% {
+    transform: translate3d(calc(var(--sway-x, 36px) * -0.6), 112vh, 0) rotate(290deg);
+    opacity: 0;
+  }
+}
+
+.animate-petal-fall {
+  animation: petalFall linear infinite;
+  will-change: transform, opacity;
+}
+
+/* Subtle metallic sheen across gold headings or dividers */
+@keyframes goldShimmer {
+  0% {
+    background-position: -200% center;
+  }
+
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.text-gold-shimmer {
+  background: linear-gradient(110deg,
+      var(--accent-primary, #6B232B) 35%,
+      var(--accent-secondary, #B89352) 50%,
+      var(--accent-primary, #6B232B) 65%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 6s ease-in-out infinite;
+}
+
+/* Respect user accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printable-qr-card,
+  #printable-qr-card * {
+    visibility: visible;
+  }
+
+  #printable-qr-card {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* 1. Handmade Cotton Paper Grain Overlay */
+.cotton-paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* 2. Ambient Breathing Halo Behind Hero Monogram */
+@keyframes diya-breathe {
+
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(0.94);
+    opacity: 0.45;
+  }
+
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: 0.75;
+  }
+}
+
+.ambient-diya-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 280px;
+  height: 280px;
+  border-radius: 9999px;
+  background: radial-gradient(circle,
+      rgba(184, 147, 82, 0.28) 0%,
+      rgba(184, 147, 82, 0.08) 45%,
+      transparent 72%);
+  filter: blur(18px);
+  pointer-events: none;
+  z-index: 0;
+  animation: diya-breathe 5.5s ease-in-out infinite;
+}
+
+/* 3. 3D Gold Foil Sheen on Cards */
+.gold-foil-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-foil-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg,
+      transparent 20%,
+      rgba(212, 175, 55, 0.14) 45%,
+      rgba(255, 248, 220, 0.26) 50%,
+      rgba(212, 175, 55, 0.14) 55%,
+      transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.gold-foil-card:hover::after,
+.gold-foil-card:active::after {
+  transform: translateX(120%);
+}
+
+/* 4. Tap-to-Sparkle Gold Dust */
+@keyframes sparkle-bloom {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.gold-sparkle-dot {
+  animation: sparkle-bloom 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 5. Pushpa Varsha (Celebratory Petal Shower) */
+@keyframes pushpa-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.95;
+  }
+
+  100% {
+    transform: translate3d(var(--drift), 108vh, 0) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+.animate-pushpa-fall {
+  animation: pushpa-fall var(--dur) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* Self-Drawing Gold Line-Art Dividers */
+.gold-draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gold-draw-active .gold-draw-path {
+  stroke-dashoffset: 0;
+}
+
+.gold-draw-delay-1 {
+  transition-delay: 180ms;
+}
+
+.gold-draw-delay-2 {
+  transition-delay: 360ms;
+}
+
+.gold-draw-dot {
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: center;
+  transition: opacity 0.5s ease 0.75s, transform 0.5s ease 0.75s;
+}
+
+.gold-draw-active .gold-draw-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-draw-path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .gold-draw-dot {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Slow-Rotating Mandala Watermark */
+@keyframes mandala-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-mandala-spin {
+  animation: mandala-spin 95s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mandala-spin {
+    animation: none;
+  }
+}
+
+/* Twilight Mandap Bokeh */
+@keyframes bokeh-float {
+  0% {
+    transform: translate3d(0, 18px, 0) scale(0.85);
+    opacity: 0;
+  }
+  20% {
+    opacity: var(--max-opacity);
+  }
+  80% {
+    opacity: var(--max-opacity);
+  }
+  100% {
+    transform: translate3d(var(--drift-x), -140px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.animate-bokeh-float {
+  animation: bokeh-float var(--dur) ease-in-out var(--delay) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bokeh-float {
+    animation: none;
+    opacity: 0.25;
+  }
+}
+
+/* Choreographed Hero Cascade (Post-Seal Reveal) */
+.hero-cascade-item {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  filter: blur(6px);
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+
+.hero-revealed .hero-cascade-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+}
+
+/* Sequential Stagger Delays */
+.hero-step-1 { transition-delay: 120ms; } /* Ganesh motif / auspicious header */
+.hero-step-2 { transition-delay: 280ms; } /* Family invitation line */
+.hero-step-3 { transition-delay: 460ms; } /* Couple names (Mayank & Mirali) */
+.hero-step-4 { transition-delay: 640ms; } /* Wedding dates & venue */
+.hero-step-5 { transition-delay: 820ms; } /* Weather badge / Pushpa Varsha / CTA */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cascade-item {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}
