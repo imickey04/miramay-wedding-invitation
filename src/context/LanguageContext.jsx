@@ -17,7 +17,7 @@ export function LanguageProvider({ children }) {
     }, [lang]);
 
     return (
-        <LanguageContext.Provider value={{ lang, toggleLang, t }}>
+        <LanguageContext.Provider value={{ lang, setLang, toggleLang, t }}>
             {children}
         </LanguageContext.Provider>
     );

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
     Check,
+    ClipboardCheck,
     Copy,
     Eye,
     FileText,
+    Globe,
     MessageCircle,
     Plus,
     Search,
@@ -15,6 +17,11 @@ import { supabase } from '../lib/supabase';
 import { EVENTS_DATA as EVENTS } from '../config/weddingData';
 
 const INVITE_TYPES = ['You', 'You Both (Couple)', 'You & Your Family'];
+
+const LANG_OPTIONS = [
+    { value: 'en', label: 'English', desc: 'Opens in English first' },
+    { value: 'gu', label: 'ગુજરાતી (Gujarati)', desc: 'Opens in Gujarati first' },
+];
 
 const PDF_OPTIONS = [
     { value: 'none', label: 'No PDF', desc: 'Website invite only' },
@@ -49,9 +56,11 @@ export default function InvitationManager({ side }) {
     // Form State
     const [guestName, setGuestName] = useState('');
     const [inviteType, setInviteType] = useState('You & Your Family');
+    const [defaultLang, setDefaultLang] = useState('en');
     const [remarks, setRemarks] = useState('');
     const [selectedEvents, setSelectedEvents] = useState(() => sideEvents.map((e) => e.id));
     const [allowKeepsake, setAllowKeepsake] = useState(true);
+    const [showRsvp, setShowRsvp] = useState(true);
     const [pdfType, setPdfType] = useState('none');
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState('');
@@ -122,9 +131,11 @@ export default function InvitationManager({ side }) {
                         side,
                         guest_name: trimmedName,
                         invite_type: inviteType,
+                        default_lang: defaultLang,
                         remarks: remarks.trim(),
                         allowed_events: selectedEvents,
                         allow_keepsake: allowKeepsake,
+                        show_rsvp: showRsvp,
                         pdf_type: pdfType,
                     },
                 ])
@@ -165,7 +176,10 @@ export default function InvitationManager({ side }) {
 
     const handleWhatsAppShare = (inv) => {
         const url = getInviteUrl(inv.code);
-        const text = `Namaste ${inv.guest_name} 🙏\n\nWe warmly invite ${inv.invite_type.toLowerCase()} to celebrate the wedding of Mayank & Mirali on Jan 19–20, 2027.\n\nOpen your personalized invitation here:\n${url}`;
+        const text =
+            inv.default_lang === 'gu'
+                ? `નમસ્તે ${inv.guest_name} 🙏\n\nતા. ૧૯–૨૦ જાન્યુઆરી, ૨૦૨૭ ના રોજ ચિ. મયંક અને ચિ. મિરાલીના શુભ લગ્નોત્સવમાં પધારવા આપને ભાવભર્યું આમંત્રણ છે.\n\nતમારું આમંત્રણ અહીં જુઓ:\n${url}`
+                : `Namaste ${inv.guest_name} 🙏\n\nWe warmly invite ${inv.invite_type.toLowerCase()} to celebrate the wedding of Mayank & Mirali on Jan 19–20, 2027.\n\nOpen your personalized invitation here:\n${url}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noreferrer');
     };
 
@@ -189,7 +203,7 @@ export default function InvitationManager({ side }) {
                         Create Personalized Invitation
                     </h2>
                     <p className="text-xs text-textMuted mt-0.5">
-                        Generate a private, side-locked link with custom functions, keepsake access, and PDF attachment.
+                        Generate a private, side-locked link with custom language, functions, optional RSVP/keepsake, and PDF attachment.
                     </p>
                 </div>
 
@@ -228,7 +242,56 @@ export default function InvitationManager({ side }) {
                         </div>
                     </div>
 
-                    {/* Row 2: Personalized Remarks */}
+                    {/* Row 2: Default Language */}
+                    <div>
+                        <label className="block text-xs uppercase tracking-wider text-textMuted mb-2">
+                            Default Invitation Language *
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {LANG_OPTIONS.map((opt) => {
+                                const active = defaultLang === opt.value;
+                                return (
+                                    <button
+                                        key={opt.value}
+                                        type="button"
+                                        onClick={() => setDefaultLang(opt.value)}
+                                        className={`p-3 rounded-2xl border text-left flex items-center justify-between gap-3 transition cursor-pointer ${
+                                            active
+                                                ? 'bg-accentPrimary/10 border-accentPrimary'
+                                                : 'bg-bgPrimary/70 border-borderTone hover:border-accentSecondary'
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-2.5">
+                                            <Globe
+                                                className={`w-4 h-4 shrink-0 ${
+                                                    active ? 'text-accentPrimary' : 'text-textMuted'
+                                                }`}
+                                            />
+                                            <div>
+                                                <p className="text-sm font-medium text-textPrimary">
+                                                    {opt.label}
+                                                </p>
+                                                <p className="text-[11px] text-textMuted">
+                                                    {opt.desc}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <span
+                                            className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
+                                                active
+                                                    ? 'bg-accentPrimary border-accentPrimary text-bgPrimary'
+                                                    : 'border-borderTone bg-bgPrimary'
+                                            }`}
+                                        >
+                                            {active && <Check className="w-3 h-3" />}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Row 3: Personalized Remarks */}
                     <div>
                         <label className="block text-xs uppercase tracking-wider text-textMuted mb-1.5">
                             Personalized Message / Remarks (Optional)
@@ -242,7 +305,7 @@ export default function InvitationManager({ side }) {
                         />
                     </div>
 
-                    {/* Row 3: Selectable Function Cards */}
+                    {/* Row 4: Selectable Function Cards */}
                     <div>
                         <div className="flex items-center justify-between mb-2.5">
                             <label className="text-xs uppercase tracking-wider text-textMuted">
@@ -296,13 +359,45 @@ export default function InvitationManager({ side }) {
                         </div>
                     </div>
 
-                    {/* Row 4: Keepsake Access + PDF Selector */}
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2 border-t border-borderTone/60">
-                        {/* Keepsake Toggle */}
-                        <div className="lg:col-span-1">
-                            <label className="block text-xs uppercase tracking-wider text-textMuted mb-2">
-                                Extra Feature Access
-                            </label>
+                    {/* Row 5: Optional Sections (RSVP + Keepsake) */}
+                    <div className="pt-2 border-t border-borderTone/60">
+                        <label className="block text-xs uppercase tracking-wider text-textMuted mb-2">
+                            Optional Sections
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {/* RSVP Toggle */}
+                            <button
+                                type="button"
+                                onClick={() => setShowRsvp((prev) => !prev)}
+                                className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition cursor-pointer ${
+                                    showRsvp
+                                        ? 'bg-accentPrimary/10 border-accentPrimary'
+                                        : 'bg-bgPrimary/70 border-borderTone'
+                                }`}
+                            >
+                                <div className="flex items-center gap-2.5">
+                                    <ClipboardCheck className="w-4 h-4 text-accentPrimary shrink-0" />
+                                    <div>
+                                        <p className="text-sm font-medium text-textPrimary">
+                                            RSVP Section
+                                        </p>
+                                        <p className="text-[11px] text-textMuted">
+                                            Show attendance confirmation form
+                                        </p>
+                                    </div>
+                                </div>
+                                <span
+                                    className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
+                                        showRsvp
+                                            ? 'bg-accentPrimary border-accentPrimary text-bgPrimary'
+                                            : 'border-borderTone bg-bgPrimary'
+                                    }`}
+                                >
+                                    {showRsvp && <Check className="w-3 h-3" />}
+                                </span>
+                            </button>
+
+                            {/* Keepsake Toggle */}
                             <button
                                 type="button"
                                 onClick={() => setAllowKeepsake((prev) => !prev)}
@@ -334,43 +429,43 @@ export default function InvitationManager({ side }) {
                                 </span>
                             </button>
                         </div>
+                    </div>
 
-                        {/* PDF Attachment Selector */}
-                        <div className="lg:col-span-2">
-                            <label className="block text-xs uppercase tracking-wider text-textMuted mb-2">
-                                Attach Traditional Invitation PDF
-                            </label>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                {PDF_OPTIONS.map((opt) => {
-                                    const active = pdfType === opt.value;
-                                    return (
-                                        <button
-                                            key={opt.value}
-                                            type="button"
-                                            onClick={() => setPdfType(opt.value)}
-                                            className={`p-3 rounded-2xl border text-left transition cursor-pointer ${
-                                                active
-                                                    ? 'bg-accentPrimary/10 border-accentPrimary'
-                                                    : 'bg-bgPrimary/70 border-borderTone hover:border-accentSecondary'
-                                            }`}
-                                        >
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-sm font-medium text-textPrimary">
-                                                    {opt.label}
-                                                </span>
-                                                <FileText
-                                                    className={`w-3.5 h-3.5 ${
-                                                        active ? 'text-accentPrimary' : 'text-textMuted'
-                                                    }`}
-                                                />
-                                            </div>
-                                            <p className="text-[11px] text-textMuted mt-0.5">
-                                                {opt.desc}
-                                            </p>
-                                        </button>
-                                    );
-                                })}
-                            </div>
+                    {/* Row 6: PDF Attachment Selector */}
+                    <div>
+                        <label className="block text-xs uppercase tracking-wider text-textMuted mb-2">
+                            Attach Traditional Invitation PDF
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            {PDF_OPTIONS.map((opt) => {
+                                const active = pdfType === opt.value;
+                                return (
+                                    <button
+                                        key={opt.value}
+                                        type="button"
+                                        onClick={() => setPdfType(opt.value)}
+                                        className={`p-3 rounded-2xl border text-left transition cursor-pointer ${
+                                            active
+                                                ? 'bg-accentPrimary/10 border-accentPrimary'
+                                                : 'bg-bgPrimary/70 border-borderTone hover:border-accentSecondary'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-sm font-medium text-textPrimary">
+                                                {opt.label}
+                                            </span>
+                                            <FileText
+                                                className={`w-3.5 h-3.5 ${
+                                                    active ? 'text-accentPrimary' : 'text-textMuted'
+                                                }`}
+                                            />
+                                        </div>
+                                        <p className="text-[11px] text-textMuted mt-0.5">
+                                            {opt.desc}
+                                        </p>
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
 
@@ -438,9 +533,15 @@ export default function InvitationManager({ side }) {
                                     <tr key={inv.id} className="hover:bg-bgPrimary/40 transition">
                                         <td className="py-3.5 pr-4 align-top">
                                             <p className="font-medium text-textPrimary">{inv.guest_name}</p>
-                                            <span className="inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full bg-bgPrimary border border-borderTone text-textMuted">
-                                                {inv.invite_type}
-                                            </span>
+                                            <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                                <span className="inline-block text-[11px] px-2 py-0.5 rounded-full bg-bgPrimary border border-borderTone text-textMuted">
+                                                    {inv.invite_type}
+                                                </span>
+                                                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-accentPrimary/10 text-accentPrimary font-medium">
+                                                    <Globe className="w-2.5 h-2.5" />
+                                                    {inv.default_lang === 'gu' ? 'ગુજરાતી' : 'EN'}
+                                                </span>
+                                            </div>
                                         </td>
 
                                         <td className="py-3.5 px-3 align-top max-w-[200px]">
@@ -468,6 +569,12 @@ export default function InvitationManager({ side }) {
 
                                         <td className="py-3.5 px-3 align-top">
                                             <div className="flex flex-col gap-1 items-start">
+                                                {inv.show_rsvp !== false && (
+                                                    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 border border-emerald-500/30">
+                                                        <ClipboardCheck className="w-2.5 h-2.5" />
+                                                        RSVP
+                                                    </span>
+                                                )}
                                                 {inv.allow_keepsake && (
                                                     <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-800 border border-amber-500/30">
                                                         <Sparkles className="w-2.5 h-2.5" />

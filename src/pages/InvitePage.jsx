@@ -29,7 +29,7 @@ import { ambientAudio } from '../utils/audioEngine';
 import { supabase } from '../lib/supabase';
 
 export default function InvitePage({ side }) {
-    const { lang, t } = useLanguage();
+    const { lang, setLang, t } = useLanguage();
     const [searchParams] = useSearchParams();
     const sideData = SIDE_CONFIG[side];
 
@@ -95,7 +95,11 @@ export default function InvitePage({ side }) {
             if (error || !data || data.length === 0) {
                 setAccessState('unauthorized');
             } else {
-                setInviteData(data[0]);
+                const record = data[0];
+                setInviteData(record);
+                if (record.default_lang === 'gu' || record.default_lang === 'en') {
+                    setLang?.(record.default_lang);
+                }
                 setAccessState('granted');
             }
         };
@@ -105,7 +109,7 @@ export default function InvitePage({ side }) {
         return () => {
             isMounted = false;
         };
-    }, [inviteCode, isPreviewParam, side]);
+    }, [inviteCode, isPreviewParam, side, setLang]);
 
     useEffect(() => {
         return () => {
@@ -148,21 +152,6 @@ export default function InvitePage({ side }) {
         setIsPlaying(ambientAudio.toggle());
     };
 
-    const renderCoupleNames = (fullNames = '') => {
-        const match = fullNames.match(/^(.*?)\s*(&|અને)\s*(.*)$/);
-        if (!match) return <span className="text-gold-shimmer">{fullNames}</span>;
-        const [, first, connector, second] = match;
-        return (
-            <span className="inline-flex items-baseline justify-center gap-3 sm:gap-5 flex-wrap">
-                <span className="text-gold-shimmer">{first}</span>
-                <span className="font-serif italic font-normal text-accentSecondary text-[0.7em]">
-                    {connector}
-                </span>
-                <span className="text-gold-shimmer">{second}</span>
-            </span>
-        );
-    };
-
     if (accessState === 'loading') {
         return (
             <div className="min-h-screen bg-bgPrimary text-textMuted flex items-center justify-center text-sm">
@@ -184,6 +173,7 @@ export default function InvitePage({ side }) {
     const remarks = inviteData?.remarks?.trim() || '';
     const allowedEvents = isAdminPreview ? null : inviteData?.allowed_events;
     const showKeepsake = isAdminPreview || Boolean(inviteData?.allow_keepsake);
+    const showRsvp = isAdminPreview || inviteData?.show_rsvp !== false;
     const pdfType = inviteData?.pdf_type || 'none';
 
     return (
@@ -212,18 +202,14 @@ export default function InvitePage({ side }) {
                     {/* Step 1: Toran & Auspicious Invocation */}
                     <div className="hero-cascade-item hero-step-1">
                         <ToranMotif />
-                        <p className="text-xs tracking-[0.22em] uppercase text-accentSecondary mb-4">
+                        <p className="text-xs tracking-[0.22em] uppercase text-accentSecondary mb-5">
                             {t.sacredInvocation}
                         </p>
                     </div>
 
-                    {/* Step 2: Above Host Line & Personalized Guest Banner */}
+                    {/* Step 2: Warmly Inviting Guest Card (Top) */}
                     <div className="hero-cascade-item hero-step-2">
-                        <p className="text-sm sm:text-base text-textMuted max-w-lg mx-auto mb-5 leading-relaxed">
-                            {sideData.hostLineAbove[lang]}
-                        </p>
-
-                        <div className="inline-block px-5 py-3 rounded-2xl bg-bgSecondary/90 border border-borderTone mb-6">
+                        <div className="inline-block px-5 py-3 rounded-2xl bg-bgSecondary/90 border border-borderTone mb-7">
                             <span className="block text-[11px] uppercase tracking-widest text-textMuted">
                                 {t.warmlyInviting}
                             </span>
@@ -238,24 +224,48 @@ export default function InvitePage({ side }) {
                         </div>
                     </div>
 
-                    {/* Step 3: Shubh Vivah, Couple Names & Below Host Line */}
-                    <div className="relative inline-block hero-cascade-item hero-step-3 mb-4">
+                    {/* Step 3: Shubh Vivah of + Stacked Couple & Parents */}
+                    <div className="relative hero-cascade-item hero-step-3 mb-7">
                         <div className="ambient-diya-halo" aria-hidden="true" />
-                        <p className="relative z-10 text-[11px] sm:text-xs font-medium tracking-[0.3em] uppercase text-accentPrimary mb-2">
-                            {lang === 'gu' ? 'શુભ વિવાહ' : 'Shubh Vivah'}
-                        </p>
-                        <h1
-                            className={`relative z-10 font-serif font-normal tracking-wide inline-block mb-4 ${lang === 'gu'
-                                    ? 'text-4xl sm:text-5xl leading-[1.5] py-2 px-3'
-                                    : 'text-5xl sm:text-7xl leading-tight py-1'
-                                }`}
-                        >
-                            {renderCoupleNames(sideData.coupleNames[lang])}
-                        </h1>
 
-                        <p className="relative z-10 text-sm sm:text-base text-textMuted max-w-lg mx-auto leading-relaxed">
-                            {sideData.hostLineBelow[lang]}
+                        <p className="relative z-10 text-[11px] sm:text-xs font-medium tracking-[0.3em] uppercase text-accentPrimary mb-4">
+                            {lang === 'gu' ? 'શુભ વિવાહ' : 'Shubh Vivah of'}
                         </p>
+
+                        {/* Primary Person (Groom on /groom, Bride on /bride) */}
+                        <div className="relative z-10">
+                            <h1
+                                className={`font-serif font-normal tracking-wide text-5xl sm:text-7xl ${lang === 'gu' ? 'leading-[1.25]' : 'leading-tight'
+                                    }`}
+                            >
+                                <span className="text-gold-shimmer">
+                                    {sideData.primaryPerson.name[lang]}
+                                </span>
+                            </h1>
+                            <p className="text-sm sm:text-base text-textMuted max-w-lg mx-auto mt-1.5 leading-relaxed">
+                                {sideData.primaryPerson.parents[lang]}
+                            </p>
+                        </div>
+
+                        {/* Connector (weds / સંગ) */}
+                        <p className="relative z-10 font-serif italic font-normal text-accentSecondary text-2xl sm:text-3xl my-2.5">
+                            {sideData.connector[lang]}
+                        </p>
+
+                        {/* Secondary Person */}
+                        <div className="relative z-10">
+                            <h2
+                                className={`font-serif font-normal tracking-wide text-5xl sm:text-7xl ${lang === 'gu' ? 'leading-[1.25]' : 'leading-tight'
+                                    }`}
+                            >
+                                <span className="text-gold-shimmer">
+                                    {sideData.secondaryPerson.name[lang]}
+                                </span>
+                            </h2>
+                            <p className="text-sm sm:text-base text-textMuted max-w-lg mx-auto mt-1.5 leading-relaxed">
+                                {sideData.secondaryPerson.parents[lang]}
+                            </p>
+                        </div>
                     </div>
 
                     {/* Step 4: Dates & Venue */}
@@ -334,10 +344,14 @@ export default function InvitePage({ side }) {
                 </>
             )}
 
-            <GoldLineDivider variant="arch" />
-            <RevealOnScroll>
-                <RsvpSection side={side} initialGuestName={inviteData?.guest_name || ''} />
-            </RevealOnScroll>
+            {showRsvp && (
+                <>
+                    <GoldLineDivider variant="arch" />
+                    <RevealOnScroll>
+                        <RsvpSection side={side} initialGuestName={inviteData?.guest_name || ''} />
+                    </RevealOnScroll>
+                </>
+            )}
 
             <GoldLineDivider variant="lotus" />
             <RevealOnScroll>

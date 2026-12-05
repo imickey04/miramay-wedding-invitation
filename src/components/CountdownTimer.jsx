@@ -3,6 +3,14 @@ import { Sparkles } from 'lucide-react';
 import { WEDDING_DATE_ISO } from '../config/weddingData';
 import { useLanguage } from '../context/LanguageContext';
 
+const GUJARATI_DIGITS = ['૦', '૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯'];
+
+function formatCountdownValue(value, lang) {
+    const padded = String(value).padStart(2, '0');
+    if (lang !== 'gu') return padded;
+    return padded.replace(/\d/g, (digit) => GUJARATI_DIGITS[Number(digit)]);
+}
+
 export default function CountdownTimer() {
     const { lang, t } = useLanguage();
     const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
@@ -34,7 +42,7 @@ export default function CountdownTimer() {
             setTimeLeft({
                 days: Math.floor(difference / (1000 * 60 * 60 * 24)),
                 hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-                minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60 * 60 / 60)),
+                minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
                 seconds: Math.floor((difference % (1000 * 60)) / 1000),
             });
         };
@@ -55,8 +63,8 @@ export default function CountdownTimer() {
                     </p>
                     <div className="grid grid-cols-4 divide-x divide-accentSecondary/30 border-y border-accentSecondary/30 py-5">
                         <div className="px-2">
-                            <span className="block font-serif text-3xl sm:text-4xl text-textPrimary font-normal">
-                                {String(timeLeft.days).padStart(2, '0')}
+                            <span className="block font-serif text-3xl sm:text-4xl text-textPrimary font-normal tabular-nums">
+                                {formatCountdownValue(timeLeft.days, lang)}
                             </span>
                             <span className="block text-[10px] sm:text-xs uppercase tracking-[0.2em] text-textMuted mt-1">
                                 {t.days}
@@ -64,8 +72,8 @@ export default function CountdownTimer() {
                         </div>
 
                         <div className="px-2">
-                            <span className="block font-serif text-3xl sm:text-4xl text-textPrimary font-normal">
-                                {String(timeLeft.hours).padStart(2, '0')}
+                            <span className="block font-serif text-3xl sm:text-4xl text-textPrimary font-normal tabular-nums">
+                                {formatCountdownValue(timeLeft.hours, lang)}
                             </span>
                             <span className="block text-[10px] sm:text-xs uppercase tracking-[0.2em] text-textMuted mt-1">
                                 {t.hours}
@@ -73,8 +81,8 @@ export default function CountdownTimer() {
                         </div>
 
                         <div className="px-2">
-                            <span className="block font-serif text-3xl sm:text-4xl text-textPrimary font-normal">
-                                {String(timeLeft.minutes).padStart(2, '0')}
+                            <span className="block font-serif text-3xl sm:text-4xl text-textPrimary font-normal tabular-nums">
+                                {formatCountdownValue(timeLeft.minutes, lang)}
                             </span>
                             <span className="block text-[10px] sm:text-xs uppercase tracking-[0.2em] text-textMuted mt-1">
                                 {t.minutes}
@@ -82,8 +90,8 @@ export default function CountdownTimer() {
                         </div>
 
                         <div className="px-2">
-                            <span className="block font-serif text-3xl sm:text-4xl text-textPrimary font-normal">
-                                {String(timeLeft.seconds).padStart(2, '0')}
+                            <span className="block font-serif text-3xl sm:text-4xl text-accentPrimary font-medium tabular-nums">
+                                {formatCountdownValue(timeLeft.seconds, lang)}
                             </span>
                             <span className="block text-[10px] sm:text-xs uppercase tracking-[0.2em] text-textMuted mt-1">
                                 {t.seconds}

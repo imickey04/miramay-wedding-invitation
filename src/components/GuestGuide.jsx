@@ -52,11 +52,14 @@ export default function GuestGuide({ side }) {
                                 {lang === 'gu' ? 'રેલવે સ્ટેશન' : 'Nearest Railway Station'}
                             </span>
                             <p className="font-serif text-base font-semibold text-textPrimary">
-                                Junagadh Junction (JND)
+                                {lang === 'gu'
+                                    ? 'જૂનાગઢ રેલવે સ્ટેશન'
+                                    : 'Junagadh Junction (JND)'}
+                                
                             </p>
                             <p className="text-xs text-textMuted mt-1">
                                 {lang === 'gu'
-                                    ? 'સ્થળોથી આશરે ૧૫ મિનિટના અંતરે.'
+                                    ? 'સ્થળથી આશરે ૧૫ મિનિટના અંતરે.'
                                     : '~15 mins by auto or cab to the venues.'}
                             </p>
                         </div>
@@ -66,7 +69,10 @@ export default function GuestGuide({ side }) {
                                 {lang === 'gu' ? 'બસ સ્ટેન્ડ' : 'Bus Stand'}
                             </span>
                             <p className="font-serif text-base font-semibold text-textPrimary">
-                                Junagadh GSRTC Bus Stand
+                                {lang === 'gu'
+                                    ? 'જૂનાગઢ બસ સ્ટેન્ડ'
+                                    : 'Junagadh GSRTC Bus Stand'}
+                                
                             </p>
                             <p className="text-xs text-textMuted mt-1">
                                 {lang === 'gu'
@@ -83,7 +89,10 @@ export default function GuestGuide({ side }) {
                         <div className="bg-bgPrimary/80 border border-borderTone rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
                                 <p className="font-serif text-base font-semibold text-textPrimary">
-                                    Shree Sanatan Hindu Dharmashala
+                                    {lang === 'gu'
+                                        ? 'શ્રી સનાતન હિન્દુ ધર્મશાળા, ગિરનાર તળેટી પાસે, ભવનાથ, જૂનાગઢ'
+                                        : 'Shree Sanatan Hindu Dharmashala, Near Girnar Taleti, Bhavnath, Junagadh'}
+                                    
                                 </p>
                                 <p className="text-xs text-textMuted mt-0.5">
                                     {lang === 'gu'

@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { compressImage } from '../utils/imageCompressor';
 import { supabase } from '../lib/supabase';
 
 const PHOTO_STORAGE_KEY = 'miramay_candid_photos_v1';
-const MAX_BATCH = 10;
 
 const ART_CARDS = [
   {
@@ -54,12 +52,8 @@ const ART_CARDS = [
 
 export default function CandidPhotoWall() {
   const { lang, t } = useLanguage();
-  const fileInputRef = useRef(null);
   const scrollRef = useRef(null);
 
-  const [caption, setCaption] = useState('');
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [photos, setPhotos] = useState(() => {
     try {
@@ -106,75 +100,6 @@ export default function CandidPhotoWall() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedIndex, photos.length]);
 
-  const handleUpload = async (e) => {
-    const files = Array.from(e.target.files || []).slice(0, MAX_BATCH);
-    if (files.length === 0 || uploading) return;
-
-    setUploading(true);
-    setUploadProgress({ current: 0, total: files.length });
-
-    const cleanCaption =
-      caption.trim() || (lang === 'gu' ? 'કેન્ડિડ પળ' : 'Candid Moment');
-
-    try {
-      for (let i = 0; i < files.length; i++) {
-        setUploadProgress({ current: i + 1, total: files.length });
-        const file = files[i];
-
-        const compressedDataUrl = await compressImage(file, 900, 0.75);
-
-        if (supabase) {
-          const blob = await (await fetch(compressedDataUrl)).blob();
-          const fileName = `candid-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}.jpg`;
-
-          const { error: uploadError } = await supabase.storage
-            .from('wedding-photos')
-            .upload(fileName, blob, { contentType: 'image/jpeg' });
-
-          if (uploadError) throw uploadError;
-
-          const { data: urlData } = supabase.storage
-            .from('wedding-photos')
-            .getPublicUrl(fileName);
-
-          const { data, error } = await supabase
-            .from('candid_photos')
-            .insert([{ data_url: urlData.publicUrl, caption: cleanCaption }])
-            .select('id, data_url, caption')
-            .single();
-
-          if (!error && data) {
-            setPhotos((prev) => [
-              { id: data.id, dataUrl: data.data_url, caption: data.caption },
-              ...prev,
-            ]);
-          }
-        } else {
-          const newPhoto = {
-            id: `p-${Date.now()}-${i}`,
-            dataUrl: compressedDataUrl,
-            caption: cleanCaption,
-          };
-          setPhotos((prev) => {
-            const updated = [newPhoto, ...prev];
-            try {
-              localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(updated));
-            } catch {}
-            return updated;
-          });
-        }
-      }
-
-      setCaption('');
-      e.target.value = '';
-    } catch (err) {
-      console.error('Photo upload failed:', err);
-    } finally {
-      setUploading(false);
-      setUploadProgress({ current: 0, total: 0 });
-    }
-  };
-
   const scrollGallery = (direction) => {
     if (!scrollRef.current) return;
     scrollRef.current.scrollBy({
@@ -193,50 +118,11 @@ export default function CandidPhotoWall() {
       <h2 className="font-serif text-3xl font-bold text-accentPrimary text-center mb-2">
         {t.photosHeading}
       </h2>
-      <p className="text-sm text-textMuted text-center mb-8">{t.photosSubtitle}</p>
-
-      {/* Upload Bar */}
-      <div className="bg-bgSecondary/70 border border-borderTone rounded-2xl p-4 mb-8 max-w-2xl mx-auto flex flex-col sm:flex-row gap-3">
-        <input
-          type="text"
-          maxLength={80}
-          value={caption}
-          onChange={(e) => setCaption(e.target.value)}
-          placeholder={t.photoCaptionPlaceholder}
-          disabled={uploading}
-          className="flex-1 px-4 py-2.5 rounded-xl bg-bgPrimary border border-borderTone text-sm text-textPrimary focus:outline-none focus:border-accentPrimary disabled:opacity-60"
-        />
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={handleUpload}
-          className="hidden"
-        />
-        <button
-          type="button"
-          disabled={uploading}
-          onClick={() => fileInputRef.current?.click()}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-accentPrimary text-bgPrimary text-xs font-medium hover:opacity-95 transition cursor-pointer shrink-0 disabled:opacity-60"
-        >
-          {uploading ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>
-                {lang === 'gu'
-                  ? `અપલોડ ${uploadProgress.current}/${uploadProgress.total}...`
-                  : `Uploading ${uploadProgress.current}/${uploadProgress.total}...`}
-              </span>
-            </>
-          ) : (
-            <>
-              <Camera className="w-4 h-4" />
-              <span>{t.sharePhotoBtn}</span>
-            </>
-          )}
-        </button>
-      </div>
+      <p className="text-sm text-textMuted text-center mb-8">
+        {lang === 'gu'
+          ? 'અમારા શુભ પ્રસંગોની યાદગાર અને સુંદર કેન્ડિડ પળોની ઝલક.'
+          : 'Glimpses of our favorite moments and candid memories from the celebrations.'}
+      </p>
 
       {/* Gallery: Horizontal Side-Scroll when > 3 photos, otherwise 3-col Grid */}
       {useSideScroll ? (

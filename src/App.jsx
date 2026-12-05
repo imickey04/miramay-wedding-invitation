@@ -5,6 +5,7 @@ import InvitePage from './pages/InvitePage';
 import PrivateGatePage from './pages/PrivateGatePage';
 import UnauthorizedPage from './pages/UnauthorizedPage';
 import AdminPortal from './pages/AdminPortal';
+import UploadCandidPage from './pages/UploadCandidPage';
 
 function ThemeController({ children }) {
   const { pathname } = useLocation();
@@ -28,6 +29,7 @@ export default function App() {
             <Route path="/bride" element={<InvitePage side="bride" />} />
             <Route path="/groom/admin" element={<AdminPortal side="groom" />} />
             <Route path="/bride/admin" element={<AdminPortal side="bride" />} />
+            <Route path="/uploadcandid" element={<UploadCandidPage />} />
             <Route path="*" element={<UnauthorizedPage />} />
           </Routes>
         </ThemeController>

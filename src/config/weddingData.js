@@ -4,29 +4,43 @@ export const SIDE_CONFIG = {
     groom: {
         id: 'groom',
         badge: { en: "Groom's Invitation", gu: 'વર પક્ષ આમંત્રણ' },
-        coupleNames: { en: 'Mayank & Mirali', gu: 'મયંક અને મિરાલી' },
-        hostLineAbove: {
-            en: 'Mrs. Nayanaben & Mr. Samirbhai Chanabhatti cordially invite you',
-            gu: 'શ્રીમતી નયનાબેન અને શ્રી સમીરભાઈ ચનાભટ્ટી પરિવારનું હાર્દિક આમંત્રણ',
+        coupleNames: { en: 'Mayank weds Mirali', gu: 'ચિ. મયંક સંગ ચિ. મિરાલી' },
+        primaryPerson: {
+            name: { en: 'Mayank', gu: 'ચિ. મયંક' },
+            parents: {
+                en: 'Son of Mrs. Nayanaben & Mr. Samirbhai Chanabhatti',
+                gu: 'અ.સૌ. નયનાબેન અને શ્રી સમીરભાઈ ચનાભટ્ટીના સુપુત્ર',
+            },
         },
-        hostLineBelow: {
-            en: 'Mrs. Julieben & Mr. Sanjaybhai Sodha cordially invite you',
-            gu: 'શ્રીમતી જુલીબેન અને શ્રી સંજયભાઈ સોઢા પરિવારનું હાર્દિક આમંત્રણ',
+        secondaryPerson: {
+            name: { en: 'Mirali', gu: 'ચિ. મિરાલી' },
+            parents: {
+                en: 'Daughter of Mrs. Julieben & Mr. Sanjaybhai Sodha',
+                gu: 'અ.સૌ. જુલીબેન અને શ્રી સંજયભાઈ સોઢાની સુપુત્રી',
+            },
         },
+        connector: { en: 'weds', gu: 'સંગ' },
         hometown: { en: 'Junagadh, Gujarat', gu: 'જૂનાગઢ, ગુજરાત' },
     },
     bride: {
         id: 'bride',
         badge: { en: "Bride's Invitation", gu: 'કન્યા પક્ષ આમંત્રણ' },
-        coupleNames: { en: 'Mirali & Mayank', gu: 'મિરાલી અને મયંક' },
-        hostLineAbove: {
-            en: 'Mrs. Julieben & Mr. Sanjaybhai Sodha cordially invite you',
-            gu: 'શ્રીમતી જુલીબેન અને શ્રી સંજયભાઈ સોઢા પરિવારનું હાર્દિક આમંત્રણ',
+        coupleNames: { en: 'Mirali weds Mayank', gu: 'ચિ. મિરાલી સંગ ચિ. મયંક' },
+        primaryPerson: {
+            name: { en: 'Mirali', gu: 'ચિ. મિરાલી' },
+            parents: {
+                en: 'Daughter of Mrs. Julieben & Mr. Sanjaybhai Sodha',
+                gu: 'અ.સૌ. જુલીબેન અને શ્રી સંજયભાઈ સોઢાની સુપુત્રી',
+            },
         },
-        hostLineBelow: {
-            en: 'Mrs. Nayanaben & Mr. Samirbhai Chanabhatti cordially invite you',
-            gu: 'શ્રીમતી નયનાબેન અને શ્રી સમીરભાઈ ચનાભટ્ટી પરિવારનું હાર્દિક આમંત્રણ',
+        secondaryPerson: {
+            name: { en: 'Mayank', gu: 'ચિ. મયંક' },
+            parents: {
+                en: 'Son of Mrs. Nayanaben & Mr. Samirbhai Chanabhatti',
+                gu: 'અ.સૌ. નયનાબેન અને શ્રી સમીરભાઈ ચનાભટ્ટીના સુપુત્ર',
+            },
         },
+        connector: { en: 'weds', gu: 'સંગ' },
         hometown: { en: 'Junagadh, Gujarat', gu: 'જૂનાગઢ, ગુજરાત' },
     },
 };
