@@ -234,6 +234,9 @@ export default function InvitePage({ side }) {
 
                         {/* Primary Person (Groom on /groom, Bride on /bride) */}
                         <div className="relative z-10">
+                            <p className="text-sm sm:text-base text-textMuted max-w-lg mx-auto mt-1.5 leading-relaxed">
+                                {sideData.primaryPerson.parents[lang]}
+                            </p>
                             <h1
                                 className={`font-serif font-normal tracking-wide text-5xl sm:text-7xl ${lang === 'gu' ? 'leading-[1.25]' : 'leading-tight'
                                     }`}
@@ -242,9 +245,6 @@ export default function InvitePage({ side }) {
                                     {sideData.primaryPerson.name[lang]}
                                 </span>
                             </h1>
-                            <p className="text-sm sm:text-base text-textMuted max-w-lg mx-auto mt-1.5 leading-relaxed">
-                                {sideData.primaryPerson.parents[lang]}
-                            </p>
                         </div>
 
                         {/* Connector (weds / સંગ) */}
