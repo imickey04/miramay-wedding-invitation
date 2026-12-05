@@ -198,47 +198,53 @@ export default function InvitePage({ side }) {
                     className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-0"
                 />
 
-                <div className="relative z-10">
+                <div className="relative z-10 flex flex-col items-center gap-6 sm:gap-7">
                     {/* Step 1: Toran & Auspicious Invocation */}
-                    <div className="hero-cascade-item hero-step-1">
+                    <div className="hero-cascade-item hero-step-1 flex flex-col items-center gap-2">
                         <ToranMotif />
-                        <p className="text-xs tracking-[0.22em] uppercase text-accentSecondary mb-5">
+                        <p className="text-xs tracking-[0.22em] uppercase text-accentSecondary">
                             {t.sacredInvocation}
                         </p>
                     </div>
 
-                    {/* Step 2: Warmly Inviting Guest Card (Top) */}
+                    {/* Step 2: Warmly Inviting Guest Card */}
                     <div className="hero-cascade-item hero-step-2">
-                        <div className="inline-block px-5 py-3 rounded-2xl bg-bgSecondary/90 border border-borderTone mb-7">
-                            <span className="block text-[11px] uppercase tracking-widest text-textMuted">
+                        <div className="inline-flex flex-col items-center gap-1 px-6 py-3.5 rounded-2xl bg-bgSecondary/90 border border-borderTone">
+                            <span className="text-[11px] uppercase tracking-widest text-textMuted">
                                 {t.warmlyInviting}
                             </span>
-                            <span className="font-serif text-xl sm:text-2xl font-semibold text-accentPrimary block mt-0.5">
+                            <span className="font-serif text-xl sm:text-2xl font-semibold text-accentPrimary leading-snug">
                                 {guestName}
                             </span>
                             {inviteType && (
-                                <span className="inline-block mt-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-accentPrimary/10 text-accentPrimary font-medium">
+                                <span className="mt-0.5 text-[11px] px-2.5 py-0.5 rounded-full bg-accentPrimary/10 text-accentPrimary font-medium">
                                     {inviteType}
                                 </span>
                             )}
                         </div>
                     </div>
 
-                    {/* Step 3: Shubh Vivah of + Stacked Couple & Parents */}
-                    <div className="relative hero-cascade-item hero-step-3 mb-7">
+                    {/* Step 3: Shubh Vivah of + Symmetrical Couple & Parents */}
+                    <div
+                        className={`relative w-full hero-cascade-item hero-step-3 flex flex-col items-center ${lang === 'gu' ? 'gap-2 sm:gap-2.5' : 'gap-3.5 sm:gap-4'
+                            }`}
+                    >
                         <div className="ambient-diya-halo" aria-hidden="true" />
 
-                        <p className="relative z-10 text-[11px] sm:text-xs font-medium tracking-[0.3em] uppercase text-accentPrimary mb-4">
+                        <p className="relative z-10 text-[11px] sm:text-xs font-medium tracking-[0.3em] uppercase text-accentPrimary">
                             {lang === 'gu' ? 'શુભ વિવાહ' : 'Shubh Vivah of'}
                         </p>
 
-                        {/* Primary Person (Groom on /groom, Bride on /bride) */}
-                        <div className="relative z-10">
-                            <p className="text-sm sm:text-base text-textMuted max-w-lg mx-auto mt-1.5 leading-relaxed">
+                        {/* Primary Person (Parents above Name) */}
+                        <div
+                            className={`relative z-10 flex flex-col items-center ${lang === 'gu' ? 'gap-1' : 'gap-2'
+                                }`}
+                        >
+                            <p className="text-sm sm:text-base text-textMuted max-w-lg mx-auto leading-relaxed">
                                 {sideData.primaryPerson.parents[lang]}
                             </p>
                             <h1
-                                className={`font-serif font-normal tracking-wide text-5xl sm:text-7xl ${lang === 'gu' ? 'leading-[1.25]' : 'leading-tight'
+                                className={`font-serif font-normal tracking-wide text-5xl sm:text-7xl ${lang === 'gu' ? 'leading-[1.15]' : 'leading-[1.1]'
                                     }`}
                             >
                                 <span className="text-gold-shimmer">
@@ -248,29 +254,35 @@ export default function InvitePage({ side }) {
                         </div>
 
                         {/* Connector (weds / સંગ) */}
-                        <p className="relative z-10 font-serif italic font-normal text-accentSecondary text-2xl sm:text-3xl my-2.5">
+                        <p
+                            className={`relative z-10 font-serif italic font-normal text-accentSecondary text-2xl sm:text-3xl leading-none ${lang === 'gu' ? 'py-0' : 'py-0.5'
+                                }`}
+                        >
                             {sideData.connector[lang]}
                         </p>
 
-                        {/* Secondary Person */}
-                        <div className="relative z-10">
+                        {/* Secondary Person (Name above Parents) */}
+                        <div
+                            className={`relative z-10 flex flex-col items-center ${lang === 'gu' ? 'gap-1' : 'gap-2'
+                                }`}
+                        >
                             <h2
-                                className={`font-serif font-normal tracking-wide text-5xl sm:text-7xl ${lang === 'gu' ? 'leading-[1.25]' : 'leading-tight'
+                                className={`font-serif font-normal tracking-wide text-5xl sm:text-7xl ${lang === 'gu' ? 'leading-[1.15]' : 'leading-[1.1]'
                                     }`}
                             >
                                 <span className="text-gold-shimmer">
                                     {sideData.secondaryPerson.name[lang]}
                                 </span>
                             </h2>
-                            <p className="text-sm sm:text-base text-textMuted max-w-lg mx-auto mt-1.5 leading-relaxed">
+                            <p className="text-sm sm:text-base text-textMuted max-w-lg mx-auto leading-relaxed">
                                 {sideData.secondaryPerson.parents[lang]}
                             </p>
                         </div>
                     </div>
 
                     {/* Step 4: Dates & Venue */}
-                    <div className="hero-cascade-item hero-step-4">
-                        <p className="text-sm sm:text-base font-medium text-accentSecondary tracking-wide mb-2">
+                    <div className="hero-cascade-item hero-step-4 flex flex-col items-center gap-2">
+                        <p className="text-sm sm:text-base font-medium text-accentSecondary tracking-wide">
                             {t.weddingDatesLabel}
                         </p>
 
@@ -281,7 +293,7 @@ export default function InvitePage({ side }) {
                     </div>
 
                     {/* Step 5: Countdown, Live Venue Weather & Personalized Remarks */}
-                    <div className="hero-cascade-item hero-step-5">
+                    <div className="w-full hero-cascade-item hero-step-5">
                         <CountdownTimer />
 
                         <div className="mt-5">
