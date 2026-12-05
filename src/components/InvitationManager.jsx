@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
     Check,
+    ChevronLeft,
+    ChevronRight,
     ClipboardCheck,
     Copy,
     Eye,
@@ -17,6 +19,7 @@ import { supabase } from '../lib/supabase';
 import { EVENTS_DATA as EVENTS } from '../config/weddingData';
 
 const INVITE_TYPES = ['You', 'You Both (Couple)', 'You & Your Family'];
+const ITEMS_PER_PAGE = 10;
 
 const LANG_OPTIONS = [
     { value: 'en', label: 'English', desc: 'Opens in English first' },
@@ -70,6 +73,7 @@ export default function InvitationManager({ side }) {
     const [invitations, setInvitations] = useState([]);
     const [loadingList, setLoadingList] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
     const [copiedCode, setCopiedCode] = useState(null);
     const [previewInvite, setPreviewInvite] = useState(null);
 
@@ -89,7 +93,12 @@ export default function InvitationManager({ side }) {
 
     useEffect(() => {
         fetchInvitations();
+        setCurrentPage(1);
     }, [side]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm]);
 
     const toggleEvent = (eventId) => {
         setSelectedEvents((prev) =>
@@ -145,6 +154,7 @@ export default function InvitationManager({ side }) {
             if (error) throw error;
 
             setInvitations((prev) => [data, ...prev]);
+            setCurrentPage(1);
             setGuestName('');
             setRemarks('');
             setFormSuccess(`Invitation created for ${trimmedName}!`);
@@ -193,6 +203,18 @@ export default function InvitationManager({ side }) {
                 (inv.remarks || '').toLowerCase().includes(q)
         );
     }, [invitations, searchTerm]);
+
+    // Pagination Calculations
+    const totalPages = Math.max(1, Math.ceil(filteredInvitations.length / ITEMS_PER_PAGE));
+    const safePage = Math.min(currentPage, totalPages);
+    const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+    const paginatedInvitations = useMemo(
+        () => filteredInvitations.slice(startIndex, startIndex + ITEMS_PER_PAGE),
+        [filteredInvitations, startIndex]
+    );
+
+    const showingStart = filteredInvitations.length === 0 ? 0 : startIndex + 1;
+    const showingEnd = Math.min(startIndex + ITEMS_PER_PAGE, filteredInvitations.length);
 
     return (
         <div className="space-y-8">
@@ -517,136 +539,199 @@ export default function InvitationManager({ side }) {
                         No invitations found yet. Create your first one above!
                     </p>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse min-w-[760px]">
-                            <thead>
-                                <tr className="border-b border-borderTone text-[11px] uppercase tracking-wider text-textMuted">
-                                    <th className="py-3 pr-4">Guest & Type</th>
-                                    <th className="py-3 px-3">Remarks</th>
-                                    <th className="py-3 px-3">Functions</th>
-                                    <th className="py-3 px-3">Access & PDF</th>
-                                    <th className="py-3 pl-3 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-borderTone/50 text-sm">
-                                {filteredInvitations.map((inv) => (
-                                    <tr key={inv.id} className="hover:bg-bgPrimary/40 transition">
-                                        <td className="py-3.5 pr-4 align-top">
-                                            <p className="font-medium text-textPrimary">{inv.guest_name}</p>
-                                            <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                                                <span className="inline-block text-[11px] px-2 py-0.5 rounded-full bg-bgPrimary border border-borderTone text-textMuted">
-                                                    {inv.invite_type}
-                                                </span>
-                                                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-accentPrimary/10 text-accentPrimary font-medium">
-                                                    <Globe className="w-2.5 h-2.5" />
-                                                    {inv.default_lang === 'gu' ? 'ગુજરાતી' : 'EN'}
-                                                </span>
-                                            </div>
-                                        </td>
-
-                                        <td className="py-3.5 px-3 align-top max-w-[200px]">
-                                            {inv.remarks ? (
-                                                <p className="text-xs text-textMuted line-clamp-2">
-                                                    {inv.remarks}
-                                                </p>
-                                            ) : (
-                                                <span className="text-xs text-textMuted/50">—</span>
-                                            )}
-                                        </td>
-
-                                        <td className="py-3.5 px-3 align-top max-w-[240px]">
-                                            <div className="flex flex-wrap gap-1">
-                                                {(inv.allowed_events || []).map((evId) => (
-                                                    <span
-                                                        key={evId}
-                                                        className="text-[10px] px-2 py-0.5 rounded-full bg-accentPrimary/10 text-accentPrimary font-medium"
-                                                    >
-                                                        {eventTitleMap[evId] || evId}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        </td>
-
-                                        <td className="py-3.5 px-3 align-top">
-                                            <div className="flex flex-col gap-1 items-start">
-                                                {inv.show_rsvp !== false && (
-                                                    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 border border-emerald-500/30">
-                                                        <ClipboardCheck className="w-2.5 h-2.5" />
-                                                        RSVP
-                                                    </span>
-                                                )}
-                                                {inv.allow_keepsake && (
-                                                    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-800 border border-amber-500/30">
-                                                        <Sparkles className="w-2.5 h-2.5" />
-                                                        Keepsake
-                                                    </span>
-                                                )}
-                                                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-bgPrimary border border-borderTone text-textMuted">
-                                                    <FileText className="w-2.5 h-2.5" />
-                                                    {inv.pdf_type === 'kankotri'
-                                                        ? 'Full Kankotri'
-                                                        : inv.pdf_type === 'feast'
-                                                        ? 'Feast Card'
-                                                        : 'No PDF'}
-                                                </span>
-                                            </div>
-                                        </td>
-
-                                        <td className="py-3.5 pl-3 align-top">
-                                            <div className="flex items-center justify-end gap-1.5">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleCopyLink(inv.code)}
-                                                    title="Copy Invitation Link"
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-borderTone bg-bgPrimary text-xs text-textPrimary hover:border-accentPrimary transition cursor-pointer"
-                                                >
-                                                    {copiedCode === inv.code ? (
-                                                        <>
-                                                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                                            <span className="text-emerald-700">Copied</span>
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <Copy className="w-3.5 h-3.5" />
-                                                            <span>Copy</span>
-                                                        </>
-                                                    )}
-                                                </button>
-
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleWhatsAppShare(inv)}
-                                                    title="Share on WhatsApp"
-                                                    className="p-1.5 rounded-lg border border-emerald-600/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 transition cursor-pointer"
-                                                >
-                                                    <MessageCircle className="w-4 h-4" />
-                                                </button>
-
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setPreviewInvite(inv)}
-                                                    title="Preview Guest View"
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-accentPrimary text-bgPrimary text-xs font-medium hover:opacity-95 transition cursor-pointer"
-                                                >
-                                                    <Eye className="w-3.5 h-3.5" />
-                                                    <span>Preview</span>
-                                                </button>
-
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDelete(inv.id, inv.guest_name)}
-                                                    title="Delete Invitation"
-                                                    className="p-1.5 rounded-lg border border-borderTone text-textMuted hover:text-red-600 hover:border-red-400 transition cursor-pointer"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
-                                            </div>
-                                        </td>
+                    <>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse min-w-[800px]">
+                                <thead>
+                                    <tr className="border-b border-borderTone text-[11px] uppercase tracking-wider text-textMuted">
+                                        <th className="py-3 pr-3 w-10">#</th>
+                                        <th className="py-3 pr-4">Guest & Type</th>
+                                        <th className="py-3 px-3">Remarks</th>
+                                        <th className="py-3 px-3">Functions</th>
+                                        <th className="py-3 px-3">Access & PDF</th>
+                                        <th className="py-3 pl-3 text-right">Actions</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody className="divide-y divide-borderTone/50 text-sm">
+                                    {paginatedInvitations.map((inv, idx) => (
+                                        <tr key={inv.id} className="hover:bg-bgPrimary/40 transition">
+                                            <td className="py-3.5 pr-3 align-top text-xs font-medium text-textMuted tabular-nums">
+                                                {startIndex + idx + 1}
+                                            </td>
+
+                                            <td className="py-3.5 pr-4 align-top">
+                                                <p className="font-medium text-textPrimary">{inv.guest_name}</p>
+                                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                                    <span className="inline-block text-[11px] px-2 py-0.5 rounded-full bg-bgPrimary border border-borderTone text-textMuted">
+                                                        {inv.invite_type}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-accentPrimary/10 text-accentPrimary font-medium">
+                                                        <Globe className="w-2.5 h-2.5" />
+                                                        {inv.default_lang === 'gu' ? 'ગુજરાતી' : 'EN'}
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td className="py-3.5 px-3 align-top max-w-[200px]">
+                                                {inv.remarks ? (
+                                                    <p className="text-xs text-textMuted line-clamp-2">
+                                                        {inv.remarks}
+                                                    </p>
+                                                ) : (
+                                                    <span className="text-xs text-textMuted/50">—</span>
+                                                )}
+                                            </td>
+
+                                            <td className="py-3.5 px-3 align-top max-w-[240px]">
+                                                <div className="flex flex-wrap gap-1">
+                                                    {(inv.allowed_events || []).map((evId) => (
+                                                        <span
+                                                            key={evId}
+                                                            className="text-[10px] px-2 py-0.5 rounded-full bg-accentPrimary/10 text-accentPrimary font-medium"
+                                                        >
+                                                            {eventTitleMap[evId] || evId}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </td>
+
+                                            <td className="py-3.5 px-3 align-top">
+                                                <div className="flex flex-col gap-1 items-start">
+                                                    {inv.show_rsvp !== false && (
+                                                        <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 border border-emerald-500/30">
+                                                            <ClipboardCheck className="w-2.5 h-2.5" />
+                                                            RSVP
+                                                        </span>
+                                                    )}
+                                                    {inv.allow_keepsake && (
+                                                        <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-800 border border-amber-500/30">
+                                                            <Sparkles className="w-2.5 h-2.5" />
+                                                            Keepsake
+                                                        </span>
+                                                    )}
+                                                    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-bgPrimary border border-borderTone text-textMuted">
+                                                        <FileText className="w-2.5 h-2.5" />
+                                                        {inv.pdf_type === 'kankotri'
+                                                            ? 'Full Kankotri'
+                                                            : inv.pdf_type === 'feast'
+                                                            ? 'Feast Card'
+                                                            : 'No PDF'}
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td className="py-3.5 pl-3 align-top">
+                                                <div className="flex items-center justify-end gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleCopyLink(inv.code)}
+                                                        title="Copy Invitation Link"
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-borderTone bg-bgPrimary text-xs text-textPrimary hover:border-accentPrimary transition cursor-pointer"
+                                                    >
+                                                        {copiedCode === inv.code ? (
+                                                            <>
+                                                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                                                <span className="text-emerald-700">Copied</span>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Copy className="w-3.5 h-3.5" />
+                                                                <span>Copy</span>
+                                                            </>
+                                                        )}
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleWhatsAppShare(inv)}
+                                                        title="Share on WhatsApp"
+                                                        className="p-1.5 rounded-lg border border-emerald-600/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 transition cursor-pointer"
+                                                    >
+                                                        <MessageCircle className="w-4 h-4" />
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setPreviewInvite(inv)}
+                                                        title="Preview Guest View"
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-accentPrimary text-bgPrimary text-xs font-medium hover:opacity-95 transition cursor-pointer"
+                                                    >
+                                                        <Eye className="w-3.5 h-3.5" />
+                                                        <span>Preview</span>
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDelete(inv.id, inv.guest_name)}
+                                                        title="Delete Invitation"
+                                                        className="p-1.5 rounded-lg border border-borderTone text-textMuted hover:text-red-600 hover:border-red-400 transition cursor-pointer"
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Pagination Footer */}
+                        {totalPages > 1 && (
+                            <div className="mt-5 pt-4 border-t border-borderTone/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                <p className="text-xs text-textMuted">
+                                    Showing{' '}
+                                    <span className="font-medium text-textPrimary">
+                                        {showingStart}–{showingEnd}
+                                    </span>{' '}
+                                    of{' '}
+                                    <span className="font-medium text-textPrimary">
+                                        {filteredInvitations.length}
+                                    </span>{' '}
+                                    invitations
+                                </p>
+
+                                <div className="flex items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        disabled={safePage === 1}
+                                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-borderTone bg-bgPrimary text-xs font-medium text-textPrimary hover:border-accentPrimary transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                    >
+                                        <ChevronLeft className="w-3.5 h-3.5" />
+                                        <span>Prev</span>
+                                    </button>
+
+                                    <div className="flex items-center gap-1">
+                                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                                            <button
+                                                key={pageNum}
+                                                type="button"
+                                                onClick={() => setCurrentPage(pageNum)}
+                                                className={`w-8 h-8 rounded-lg text-xs font-medium transition cursor-pointer ${
+                                                    pageNum === safePage
+                                                        ? 'bg-accentPrimary text-bgPrimary'
+                                                        : 'border border-borderTone bg-bgPrimary text-textMuted hover:text-textPrimary hover:border-accentPrimary'
+                                                }`}
+                                            >
+                                                {pageNum}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        disabled={safePage === totalPages}
+                                        onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-borderTone bg-bgPrimary text-xs font-medium text-textPrimary hover:border-accentPrimary transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                    >
+                                        <span>Next</span>
+                                        <ChevronRight className="w-3.5 h-3.5" />
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </>
                 )}
             </section>
 
